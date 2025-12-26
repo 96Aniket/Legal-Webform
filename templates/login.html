@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Secure Enterprise Login</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="body-login">
+  <div class="login-container">
+    <div class="logo-login" id="logo">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" class="logo-login">
+    </div>
+    <h2 class="login-h2">User Login</h2>
+    <br>
+
+    <!-- Show alert if any flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+        <script>
+            alert("{{ message }}");
+        </script>
+        {% endfor %}
+
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="/login">
+      <label class="login-label">Username</label>
+      <input class="login-input" type="text" name="username" required />
+
+      <label class="login-label">Password</label>
+      <input class="login-input" type="password" name="password" required />
+
+      <button id="btnNext" class="login-button" type="submit">Login</button>
+    </form>
+  </div>
+</body>
+<script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</html>

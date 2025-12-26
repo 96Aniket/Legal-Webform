@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Case History - {{ case_no }}</title>
+ 
+    <!-- Bootstrap + Icons -->
+    <link
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+ 
+    <!-- Your main CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+ 
+  <body>
+    <!-- ===== HEADER ===== -->
+    <header class="header-dashboard">
+      <div class="hamburger-dashboard" id="hamburger">
+        <img
+          src="{{ url_for('static', filename='img/logo.png') }}"
+          alt="Logo"
+          class="logo-dashboard"
+        />
+      </div>
+ 
+      <div style="margin-left: auto">
+        <a href="/login" title="Sign Out" class="text-white fs-4">
+          <i class="bi bi-box-arrow-right"></i>
+        </a>
+      </div>
+    </header>
+ 
+    <br /><br />
+ 
+    <!-- ===== CASE DETAILS HEADING ===== -->
+    <div class="header-row">
+      Case History for Case No:
+      <span style="color: #ffffff">{{ case_no }}</span>
+    </div>
+
+    <!-- DEBUG INFO (Remove after testing) -->
+    <div class="container mt-3">
+      <div class="alert alert-info">
+        <strong>Information:</strong><br>
+        Case No: {{ case_no }}<br>
+        Records Found: {{ record_data|length }}<br>
+        </div>
+    </div>
+ 
+    <!-- ===== TABLE ===== -->
+    <div class="form-container mt-3">
+      {% if record_data and record_data|length > 0 %}
+      <table
+        id="editable-table"
+        class="table table-bordered table-striped table-hover"
+      >
+        <thead class="table-header">
+          <tr>
+            <th>Judge (Court, State, District)</th>
+            <th>Business on Date (Last Hearing Date)</th>
+            <th>Hearing Date (Next Date of Hearing)</th>
+            <th>Purpose of Hearing (Sub Classification)</th>
+          </tr>
+        </thead>
+ 
+        <tbody>
+          {% for row in record_data %}
+          <tr>
+            <td>{{ row[0] if row[0] else 'N/A' }}</td>
+            <td>{{ row[1] if row[1] else 'N/A' }}</td>
+            <td>{{ row[2] if row[2] else 'N/A' }}</td>
+            <td>{{ row[3] if row[3] else 'N/A' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="alert alert-warning text-center mt-4">
+        <i class="fas fa-exclamation-triangle"></i> 
+        No history records found for Case No: <strong>{{ case_no }}</strong>
+        <br><br>
+        <small>History will be created when you update this case record.</small>
+      </div>
+      {% endif %}
+    </div>
+ 
+    <!-- ===== BACK BUTTON ===== -->
+    <div style="text-align: center; margin-top: 20px">
+      <a href="{{ url_for('routes_bp.index') }}" class="btn btn-secondary px-4 py-2">
+        <i class="fas fa-arrow-left"></i> Back to Main Sheet
+      </a>
+    </div>
+ 
+    <!-- ===== SCRIPTS ===== -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

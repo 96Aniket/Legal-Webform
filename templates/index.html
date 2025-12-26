@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Litigation Master Sheet</title>
+    <link
+      href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css"
+      rel="stylesheet">
+    <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Bootstrap Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet">
+  </head>
+  
+  <!-- Added padding-bottom to body to ensure scrolling works nicely with fixed footer -->
+  <body style="padding-bottom: 80px;">
+    
+    <header class="header-dashboard">
+      <div class="hamburger-dashboard" id="hamburger">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo"
+          class="logo-dashboard">
+      </div>
+      <div style="margin-left: auto;">
+        <div class="user-info">
+          <span class="user-greeting">Welcome, {{ username }}</span>
+          <a href="{{ url_for('routes_bp.logout') }}" title="Sign Out"
+            class="logout-icon-link">
+            <i class="fas fa-sign-out-alt"></i>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <br><br>
+    <div class="header-row">Litigation-Master Sheet</div>
+
+    <!-- ========================================== -->
+    <!-- CONTROL PANEL (Buttons Left | Search Right) -->
+    <!-- ========================================== -->
+    <div class="d-flex justify-content-between align-items-start mt-3 px-4">
+
+      <!-- LEFT SIDE: Actions & Filter Count -->
+      <div class="d-flex flex-column">
+
+        <!-- SUPERADMIN CONTROLS -->
+        {% if role == 'superadmin' %}
+        <div class="d-flex align-items-center mb-2" style="gap: 10px;">
+          
+          <!-- Clear Filters Button -->
+          <button class="clear-btn btn btn-info" id="clear-filters-btn">
+            <i class="fa fa-filter-circle-xmark"></i> Clear Filters
+          </button>
+
+          <!-- Select Columns Dropdown -->
+          <div id="column-selector-container" style="position: relative;">
+            <button id="columnSelectorBtn" class="btn btn-info"
+              style="font-size: 1rem; line-height: 1.5;">
+              <i class="fa fa-columns"></i> Select Columns
+            </button>
+
+            <div id="columnSelectorPanel" class="column-selector-panel"
+              style="display:none;">
+              <div id="columnCheckboxes"
+                style="max-height:280px; overflow:auto; padding-right:6px;"></div>
+
+              <div
+                style="display:flex; gap:6px; justify-content:flex-end; margin-top:8px;">
+                <button id="selectAllCols" class="btn btn-sm btn-primary">
+                  <i class="fas fa-filter-slash"></i> Select All
+                </button>
+                <button id="deselectAllCols" class="btn btn-light">Deselect
+                  All</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Deleted Records Button -->
+          <button id="deletedRecordsBtn" class="btn btn-warning"
+            style="font-size: 1rem; line-height: 1.5;"
+            onclick="window.location.href='/deleted_records'">
+            <i class="fa fa-trash-restore"></i> Deleted Records
+          </button>
+
+        </div>
+
+        <div style="font-weight: bold; font-size: 14pt;">
+          Total Filtered Record: <span id="openCloseCount">0</span>
+        </div>
+        {% endif %}
+
+        <!-- NON-ADMIN CONTROLS -->
+        {% if role != 'superadmin' %}
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <select id="openCloseFilter" class="form-control form-control-sm"
+            style="width: auto;">
+            <option value>All</option>
+          </select>
+          <button class="clear-btn btn btn-info" id="clear-filters-btn">
+            <i class="fa fa-filter-circle-xmark"></i> Clear Filters
+          </button>
+        </div>
+        <div style="font-weight: bold; font-size: 14pt;">
+          Total: <span id="openCloseCount">0</span>
+        </div>
+        {% endif %}
+
+      </div>
+
+      <!-- RIGHT SIDE: Search & Total Records -->
+      <div class="d-flex flex-column align-items-end">
+        <!-- Search Bar -->
+        <input type="text" id="globalSearch" class="form-control mb-1"
+          placeholder="Search anything..." style="width: 300px;">
+
+        <!-- Total Records -->
+        <span id="totalRecords"
+          style="font-weight: bold; font-size: 14pt;">
+          Total Records: 0
+        </span>
+      </div>
+
+    </div>
+    <!-- ========================================== -->
+
+    <form id="logistics-form" method="POST" action="/" onsubmit="return false;">
+      <div class="form-container" id="page1">
+
+        <table id="editable-table" class="table table-bordered">
+          <thead class="table-header"
+            style="background-color: #f0f0f0; position: sticky; top: 0; z-index: 500;">
+            <tr>
+              <th>Sr. No</th>
+              <th>Company</th>
+              <th>By & Against</th>
+              <th>State</th>
+              <th>Court</th>
+              <th>Classification</th>
+              <th>Sub-Classification</th>
+              <th>Risk Category</th>
+              <th>Active / Dormant Cases</th>
+              <th>Open / Close</th>
+              <th>Stage of Case</th>
+              <th>LMS Unique No.</th>
+              <th>Files Uploaded in DMS</th>
+              <th>Case No.</th>
+              <th>Name of Petitioner</th>
+              <th>Name of Respondent</th>
+              <th>Place of Suit / Forum</th>
+              <th>District</th>
+              <th>Financial Claim (INR)</th>
+              <th>Amount Decreed by Court (INR)</th>
+              <th>Amount Claimed by PIL (INR)</th>
+              <th>Amount Deposited with Court (INR)</th>
+              <th>CA Award</th>
+              <th class="text-wrap">Brief Summary of Facts</th>
+              <th>Current Status</th>
+              <th>
+                Last Hearing Date
+                {% if role == 'superadmin' %}
+                <div style="min-width: 180px;">
+                  <div class="d-flex align-items-center" style="gap: 5px;">
+                    <span
+                      style="min-width: 40px; font-size: 0.9em;">From:</span>
+                    <input type="date" id="lastHearingDateFromFilter"
+                      class="form-control form-control-sm my-1"
+                      style="flex-grow: 1;">
+                    <button type="button" id="clearLastHearingDateFrom"
+                      class="btn btn-sm btn-link"
+                      style="text-decoration: none; font-size: 1.2rem; padding: 0 5px;"
+                      title="Clear From Date">&times;</button>
+                  </div>
+                  <div class="d-flex align-items-center" style="gap: 5px;">
+                    <span style="min-width: 40px; font-size: 0.9em;">To:</span>
+                    <input type="date" id="lastHearingDateToFilter"
+                      class="form-control form-control-sm"
+                      style="flex-grow: 1;">
+                    <button type="button" id="clearLastHearingDateTo"
+                      class="btn btn-sm btn-link"
+                      style="text-decoration: none; font-size: 1.2rem; padding: 0 5px;"
+                      title="Clear To Date">&times;</button>
+                  </div>
+                </div>
+                {% endif %}
+              </th>
+              <th>Details of Proceeding on Last Hearing Date</th>
+              <th data-column="next_date_of_hearing">
+                Next Date of Hearing
+                {% if role == 'superadmin' %}
+                <div style="min-width: 180px;">
+                  <div class="d-flex align-items-center" style="gap: 5px;">
+                    <span
+                      style="min-width: 40px; font-size: 0.9em;">From:</span>
+                    <input type="date" id="nextHearingDateFromFilter"
+                      class="form-control form-control-sm my-1"
+                      style="flex-grow: 1;">
+                    <button type="button" id="clearNextHearingDateFrom"
+                      class="btn btn-sm btn-link"
+                      style="text-decoration: none; font-size: 1.2rem; padding: 0 5px;"
+                      title="Clear From Date">&times;</button>
+                  </div>
+                  <div class="d-flex align-items-center" style="gap: 5px;">
+                    <span style="min-width: 40px; font-size: 0.9em;">To:</span>
+                    <input type="date" id="nextHearingDateToFilter"
+                      class="form-control form-control-sm"
+                      style="flex-grow: 1;">
+                    <button type="button" id="clearNextHearingDateTo"
+                      class="btn btn-sm btn-link"
+                      style="text-decoration: none; font-size: 1.2rem; padding: 0 5px;"
+                      title="Clear To Date">&times;</button>
+                  </div>
+                </div>
+                {% endif %}
+              </th>
+              <th>Plaint / Petition</th>
+              <th>Reply / Counter</th>
+              <th>Disposed</th>
+              <th>Responsibility</th>
+              <th>Case CNR Number</th>
+              <th>Remarks</th>
+              <th>Advocates</th>
+              <th>Letter of Engagement</th>
+              <th>Due Diligence Report</th>
+              <th>
+                Due Diligence Due Dates
+                {% if role == 'superadmin' %}
+                <div style="min-width: 180px;">
+                  <div class="d-flex align-items-center" style="gap: 5px;">
+                    <span
+                      style="min-width: 40px; font-size: 0.9em;">From:</span>
+                    <input type="date" id="ddDateFromFilter"
+                      class="form-control form-control-sm my-1"
+                      style="flex-grow: 1;">
+                    <button type="button" id="clearDdDateFrom"
+                      class="btn btn-sm btn-link"
+                      style="text-decoration: none; font-size: 1.2rem; padding: 0 5px;"
+                      title="Clear From Date">&times;</button>
+                  </div>
+                  <div class="d-flex align-items-center" style="gap: 5px;">
+                    <span style="min-width: 40px; font-size: 0.9em;">To:</span>
+                    <input type="date" id="ddDateToFilter"
+                      class="form-control form-control-sm"
+                      style="flex-grow: 1;">
+                    <button type="button" id="clearDdDateTo"
+                      class="btn btn-sm btn-link"
+                      style="text-decoration: none; font-size: 1.2rem; padding: 0 5px;"
+                      title="Clear To Date">&times;</button>
+                  </div>
+                </div>
+                {% endif %}
+              </th>
+              {% if role == 'superadmin' %}
+              <th class="action-col" style="display:none;">Action</th>
+              {% endif %}
+            </tr>
+          </thead>
+
+          <tbody class="table-body">
+            {% for row in data %}
+            <tr data-db-id="{{ row[0] }}">
+              <td contenteditable="false" class="sr-no-col">{{ loop.index }}</td>
+              {% for cell in row[1:38] %}
+              <td {% if role == 'superadmin' %} contenteditable="true" {% else %} contenteditable="false" {% endif %}>
+                {{ cell if cell not in [None, 'None', 'null', 'NULL'] else '' }}
+              </td>
+              {% endfor %}
+              {% if role == 'superadmin' %}
+              <td class="action-col" style="display:none;">
+                <form method="POST"
+                  action="{{ url_for('routes_bp.soft_delete_record', sr_no=row[0]) }}"
+                  onsubmit="return confirm('Are you sure you want to SOFT DELETE this record (Sr. No: {{ row[0] }})?');">
+                  <button class="btn btn-sm btn-danger delete-btn"
+                    type="submit">
+                    <i class="fas fa-trash"></i>
+                  </button>
+                </form>
+              </td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </form>
+
+    <!-- SPACER DIV to prevent content hiding behind fixed footer -->
+    <div style="height: 80px;"></div>
+
+    <!-- FIXED ACTION BUTTONS FOOTER -->
+    <div style="position: fixed; bottom: 0; left: 0; width: 100%; background-color: #ffffff; padding: 15px 0; box-shadow: 0 -4px 10px rgba(0,0,0,0.1); z-index: 1050; text-align: center; border-top: 1px solid #e0e0e0;">
+      {% if role == 'superadmin' %}
+      <button class="modify-btn btn btn-primary"><i
+          class="fas fa-pencil-alt"></i> Modify</button>
+      <button class="add-row btn btn-success" id="addRowButton">Add Row</button>
+      <button class="save-btn btn btn-info">Save</button>
+      <button id="downloadPDFBtn" class="btn btn-success px-4 py-1"
+        style="min-width: 160px; font-size: 0.9rem;">
+        <i class="fas fa-download"></i> Download PDF
+      </button> 
+      <button onclick="downloadFilteredExcel()"
+        class="btn btn-warning px-4 py-1"
+        style="min-width: 160px; font-size: 0.9rem;">
+        <i class="fas fa-file-excel"></i> Download Excel
+      </button>
+      {% endif %}
+    </div>
+
+    <script type="text/javascript">
+    const userRole = "{{ role }}";
+    const editableColumns = JSON.parse('{{ editable_columns | default([]) | tojson | safe }}');
+    const allColumns = JSON.parse('{{ columns | tojson | safe }}');
+  </script>
+    <script
+      src="{{ url_for('static', filename='javascript/index.js') }}?v=1"></script>
+    <script
+      src="{{ url_for('static', filename='javascript/filter.js') }}?v=1"></script>
+
+  </body>
+</html>

@@ -1,0 +1,131 @@
+---Material Webform Queries----
+
+CREATE DATABASE Material;
+
+USE Material;
+
+CREATE TABLE material_logistics_1 (
+    sr_no INT PRIMARY KEY,
+    vehicle_requested_date VARCHAR(100),
+    actual_vehicle_requirement_date VARCHAR(100),
+    ageing VARCHAR(100),
+    mis_month VARCHAR(100),
+    requested_name VARCHAR(100),
+    material_code VARCHAR(100),
+    material_description VARCHAR(100),
+    qty VARCHAR(100),
+    uom VARCHAR(100),
+    from_cs VARCHAR(100),
+    to_cs_or_vendor VARCHAR(100),
+    no_of_vehicle_required VARCHAR(100),
+    network_status VARCHAR(50),
+    status VARCHAR(100),
+    vehicle_type VARCHAR(100),
+    transporter VARCHAR(100),
+    mis_remark VARCHAR(100),
+    freight_in_inr VARCHAR(100),
+    planned_unplanned VARCHAR(100),
+    mode VARCHAR(100),
+    vehicle_no VARCHAR(100),
+    driver_no VARCHAR(100),
+    required_fulfillment_date VARCHAR(100),
+    vehicle_placement_date VARCHAR(100),
+    deviation_days VARCHAR(100),
+    fulfillment_time VARCHAR(50),
+    deviation_remark VARCHAR(100),
+    delivery_date VARCHAR(100),
+    payment_status VARCHAR(100),
+    lr_no_date VARCHAR(100),
+    sto_no VARCHAR(100),
+    goods_value VARCHAR(100),
+    vendor_code VARCHAR(100),
+    valid_work_order_number VARCHAR(100),
+    address_match_status VARCHAR(100),
+    gross_weight VARCHAR(100),
+    dimensions VARCHAR(100),
+    weight_certified_by_engineer VARCHAR(100),
+    remark VARCHAR(100),
+    remark2 VARCHAR(100)
+);
+
+#Table for users for login
+
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    password VARCHAR(100) NOT NULL,
+    role ENUM('superadmin', 'admin', 'viewer') NOT NULL
+);
+
+
+#Table for admin to give them limited access to modify in form
+
+CREATE TABLE admin_column_access (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50),
+    column_name VARCHAR(100)
+);
+
+-- SuperAdmin (L1) - Full access
+INSERT INTO users (username, password, role) VALUES 
+('l1_superadmin', 'super123', 'superadmin');
+
+-- Admin (L2) - Limited to allowed columns
+INSERT INTO users (username, password, role) VALUES 
+('l2_admin', 'admin123', 'admin');
+
+-- Viewer (L3) - Read-only access
+INSERT INTO users (username, password, role) VALUES 
+('l3_viewer', 'viewer123', 'viewer');
+
+INSERT INTO admin_column_access (username, column_name) VALUES
+('l2_admin', 'material_code'),
+('l2_admin', 'qty');
+
+INSERT INTO admin_column_access (username, column_name) VALUES
+('l2_admin', 'sr_no');
+
+
+
+SELECT TOP (1000) [sr_no]
+      ,[vehicle_requested_date]
+      ,[actual_vehicle_requirement_date]
+      ,[ageing]
+      ,[mis_month]
+      ,[requested_name]
+      ,[material_code]
+      ,[material_description]
+      ,[qty]
+      ,[uom]
+      ,[from_cs]
+      ,[to_cs_or_vendor]
+      ,[no_of_vehicle_required]
+      ,[network_status]
+      ,[status]
+      ,[vehicle_type]
+      ,[transporter]
+      ,[mis_remark]
+      ,[freight_in_inr]
+      ,[planned_unplanned]
+      ,[mode]
+      ,[vehicle_no]
+      ,[driver_no]
+      ,[required_fulfillment_date]
+      ,[vehicle_placement_date]
+      ,[deviation_days]
+      ,[fulfillment_time]
+      ,[deviation_remark]
+      ,[delivery_date]
+      ,[payment_status]
+      ,[lr_no_date]
+      ,[sto_no]
+      ,[goods_value]
+      ,[vendor_code]
+      ,[valid_work_order_number]
+      ,[address_match_status]
+      ,[gross_weight]
+      ,[dimensions]
+      ,[weight_certified_by_engineer]
+      ,[remark]
+      ,[remark2]
+  FROM [Material].[dbo].[material_logistics_1]
